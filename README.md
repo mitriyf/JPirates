@@ -7,7 +7,10 @@ This plugin adds white lists for pirates, but not for licenses. So, you can play
 - $ The plugin requires at least Java 11+ to function.
 - $ You must allow players without a license to connect in server.propetories:
 online-mode: false
-- $ The latest ready-made configuration: https://github.com/mitriyf/JPirates/releases/download/1.4-release/Configurations.zip
+- $ Do this in the FastLogin plugin configuration: Before logging into the server, set the following parameters as follows (or better yet, use the ready‑made configuration):
+  - autoRegister: true
+  - premiumUuid: true
+- $ The latest ready-made configuration: https://github.com/mitriyf/JPirates/releases/download/1.5-release/Configurations.zip
 
 ## ☠️ Don't let foreign pirates in!
 Only allow your pirate friends who have been approved by their nickname.
@@ -51,11 +54,6 @@ Choose one of the ProtocolLib versions depending on your Java version. If you to
 
 ### 📖 Permission:
 - **jpirates.use** - Allow the use of the command.
-
-### 🌐 API (from v1.2):
-- Events:
-  - JPiratesJoinEvent
-  - JPiratesQuitEvent
 
 ### 📝 Configurations:
 You can view the configurations by going to src/main/resources/config.yml or by following the link: https://github.com/mitriyf/JPirates/blob/main/src/main/resources/config.yml
