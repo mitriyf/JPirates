@@ -1,7 +1,8 @@
 name: JPirates
-version: '1.4'
+version: '1.5'
 main: dev.jdevs.jPirates.JPirates
 api-version: '1.13'
+folia-supported: true
 depend: [ FastLogin ]
 authors: [ Mitriyf ]
 commands:

@@ -2,8 +2,7 @@ package dev.jdevs.jPirates.utils;
 
 import com.github.games647.fastlogin.core.PremiumStatus;
 import dev.jdevs.jPirates.JPirates;
-import dev.jdevs.jPirates.api.events.JPiratesJoinEvent;
-import dev.jdevs.jPirates.api.events.JPiratesQuitEvent;
+import dev.jdevs.jPirates.compat.abstraction.JPiratesScheduler;
 import dev.jdevs.jPirates.utils.actions.Action;
 import dev.jdevs.jPirates.utils.actions.ActionType;
 import dev.jdevs.jPirates.utils.common.CommonUtils;
@@ -11,12 +10,10 @@ import dev.jdevs.jPirates.values.Values;
 import lombok.Getter;
 import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
-import org.bukkit.scheduler.BukkitRunnable;
-import org.bukkit.scheduler.BukkitScheduler;
 
-import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.logging.Logger;
 
 @Getter
@@ -25,39 +22,43 @@ public class Utils {
     private final Logger logger;
     private final JPirates plugin;
     private final CommonUtils commonUtils;
-    private final BukkitScheduler scheduler;
-    private final Map<String, PremiumStatus> status = new HashMap<>();
+    private final JPiratesScheduler scheduler;
+    private final Map<String, PremiumStatus> status = new ConcurrentHashMap<>();
 
     public Utils(JPirates plugin) {
         this.plugin = plugin;
         values = plugin.getValues();
         logger = plugin.getLogger();
-        scheduler = plugin.getServer().getScheduler();
+        scheduler = plugin.getJPiratesScheduler();
         commonUtils = new CommonUtils(this, plugin);
     }
 
 
     public void sendMessage(CommandSender sender, List<Action> actions) {
-        new BukkitRunnable() {
-            @Override
-            public void run() {
-                int delayTicks = 0;
-                for (Action action : actions) {
-                    if (action.getType() == ActionType.DELAY) {
-                        try {
-                            delayTicks += formatInt(action.getContext());
-                        } catch (Exception ignored) {
-                        }
-                        continue;
-                    }
-                    if (delayTicks > 0) {
-                        plugin.getServer().getScheduler().runTaskLater(plugin, () -> sendSender(sender, action), delayTicks);
-                    } else {
-                        sendSender(sender, action);
-                    }
+        if (sender instanceof Player) {
+            Player player = (Player) sender;
+            scheduler.runTask(player, () -> processSendMessage(sender, player, actions));
+        } else {
+            scheduler.runTask(null, () -> processSendMessage(sender, null, actions));
+        }
+    }
+
+    private void processSendMessage(CommandSender sender, Player player, List<Action> actions) {
+        int delayTicks = 0;
+        for (Action action : actions) {
+            if (action.getType() == ActionType.DELAY) {
+                try {
+                    delayTicks += formatInt(action.getContext());
+                } catch (Exception ignored) {
                 }
+                continue;
             }
-        }.runTask(plugin);
+            if (delayTicks > 0) {
+                scheduler.runTaskLater(player, () -> sendSender(sender, action), delayTicks);
+            } else {
+                sendSender(sender, action);
+            }
+        }
     }
 
     private void sendSender(CommandSender sender, Action action) {
@@ -94,14 +95,6 @@ public class Utils {
                 kick(name);
             }
         }
-    }
-
-    public void callJPiratesJoinEvent(String username, PremiumStatus premiumStatus, boolean inWhitelist) {
-        scheduler.runTask(plugin, () -> plugin.getServer().getPluginManager().callEvent(new JPiratesJoinEvent(username, premiumStatus, inWhitelist)));
-    }
-
-    public void callJPiratesQuitEvent(Player player, String username, PremiumStatus premiumStatus, boolean inWhitelist) {
-        scheduler.runTask(plugin, () -> plugin.getServer().getPluginManager().callEvent(new JPiratesQuitEvent(player, username, premiumStatus, inWhitelist)));
     }
 
     public boolean checkNotPremium(String name) {
