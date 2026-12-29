@@ -18,7 +18,7 @@ Only allow your pirate friends who have been approved by their nickname.
 <p align="center"><img width="521" height="150" alt="image" src="https://github.com/user-attachments/assets/fb90c218-feee-409d-ab25-aae5555df602" /></p>
 
 ## 🚀 Requirements:
-- Fork BukkitFastLogin (Download the fork from here: https://github.com/mitriyf/FastLogin/releases/tag/1.1 )
+- Fork BukkitFastLogin (Download the fork from here: https://github.com/mitriyf/FastLogin/releases/tag/1.2-release )
 Also, ProtocolLib is required:
 Attention!
 Choose one of the ProtocolLib versions depending on your Java version. If you took it from Configurations.zip:
